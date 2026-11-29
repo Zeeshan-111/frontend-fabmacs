@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { Link } from "wouter";
-import { motion, useInView, useCountUp } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { ArrowRight, ChevronDown, CheckCircle, Phone, Mail, Shield, Zap, Globe, Wrench, Star } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { PRODUCTS, INDUSTRIES, COMPANY_INFO } from "@/lib/data";

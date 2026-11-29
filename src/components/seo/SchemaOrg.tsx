@@ -73,14 +73,14 @@ const localBusinessSchema = {
     "@type": "OfferCatalog",
     name: "Industrial Equipment Catalogue",
     itemListElement: [
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Belt Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Bucket Elevator" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Screw Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Ribbon Blender" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Auger Filler" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Modular Belt Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Hopper" } },
-      { "@type": "Offer", itemOffered: { "@type": "Product", name: "Industrial Platform" } }
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Belt Conveyor" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Bucket Elevator" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Screw Conveyor" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Ribbon Blender" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Auger Filler" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Modular Belt Conveyor" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Hopper" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Industrial Platform" } }
     ]
   },
   keywords: "conveyor manufacturer Faridabad, bucket elevator manufacturer Haryana, industrial equipment manufacturer Faridabad, material handling equipment India, ribbon blender manufacturer, auger filler manufacturer, screw conveyor manufacturer, FABMACS INNOVATION"

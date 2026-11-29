@@ -72,14 +72,6 @@ export default function Navbar() {
 
           {/* CTA */}
           <div className="hidden lg:flex items-center gap-3">
-            <a
-              href="tel:+919354900604"
-              className={`text-sm font-medium transition-colors ${
-                scrolled || !isHome ? "text-[#0F3D8F]" : "text-white/80 hover:text-white"
-              }`}
-            >
-              +91 93549 00604
-            </a>
             <button
               onClick={() => open()}
               className="px-5 py-2.5 bg-[#0F3D8F] hover:bg-[#2E7AF9] text-white text-sm font-semibold rounded-md transition-colors"
@@ -128,15 +120,9 @@ export default function Navbar() {
                 </Link>
               ))}
               <div className="pt-3 border-t border-[#BFC5CC]/40">
-                <a
-                  href="tel:+919354900604"
-                  className="block px-4 py-2 text-sm text-[#0F3D8F] font-medium"
-                >
-                  +91 93549 00604
-                </a>
                 <button
                   onClick={() => open()}
-                  className="w-full mt-2 px-5 py-3 bg-[#0F3D8F] text-white text-sm font-semibold rounded-md"
+                  className="w-full px-5 py-3 bg-[#0F3D8F] text-white text-sm font-semibold rounded-md"
                 >
                   Get Quote
                 </button>
