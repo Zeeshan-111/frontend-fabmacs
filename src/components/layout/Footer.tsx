@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
+import { Mail, MapPin, ArrowRight } from "lucide-react";
 
 const productLinks = [
   { label: "Belt Conveyor", href: "/products/belt-conveyor" },
@@ -38,10 +38,6 @@ export default function Footer() {
               Engineering precision material handling, conveying, mixing, filling, and packaging equipment for India's most demanding industries.
             </p>
             <div className="space-y-3">
-              <a href="tel:+919354900604" className="flex items-center gap-2 text-sm text-[#BFC5CC] hover:text-white transition-colors group">
-                <Phone size={15} className="text-[#2E7AF9] group-hover:text-[#2E7AF9] shrink-0" />
-                +91 9354900604
-              </a>
               <a href="mailto:info@fabmacs.com" className="flex items-center gap-2 text-sm text-[#BFC5CC] hover:text-white transition-colors group">
                 <Mail size={15} className="text-[#2E7AF9] shrink-0" />
                 info@fabmacs.com

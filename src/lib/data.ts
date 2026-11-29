@@ -253,7 +253,6 @@ export const INDUSTRIES = [
 
 export const COMPANY_INFO = {
   name: "FABMACS INNOVATION",
-  phone: "+91 9354900604",
   email: "info@fabmacs.com",
   address: "Plot No. 18, 16/6 Mathura Road, Old Faridabad, Haryana, India"
 };

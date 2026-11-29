@@ -17,7 +17,6 @@ const localBusinessSchema = {
     height: 100
   },
   image: `${BASE_URL}/opengraph.jpg`,
-  telephone: "+91-9354900604",
   email: "info@fabmacs.com",
   foundingDate: "2009",
   numberOfEmployees: { "@type": "QuantitativeValue", value: 50 },
@@ -51,13 +50,6 @@ const localBusinessSchema = {
     }
   ],
   contactPoint: [
-    {
-      "@type": "ContactPoint",
-      telephone: "+91-9354900604",
-      contactType: "sales",
-      areaServed: "IN",
-      availableLanguage: ["English", "Hindi"]
-    },
     {
       "@type": "ContactPoint",
       email: "info@fabmacs.com",

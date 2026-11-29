@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, ChevronDown, CheckCircle, Phone, Mail, Shield, Zap, Globe, Wrench, Star } from "lucide-react";
+import { ArrowRight, ChevronDown, CheckCircle, Mail, Shield, Zap, Globe, Wrench, Star } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { PRODUCTS, INDUSTRIES, COMPANY_INFO } from "@/lib/data";
 import { useSubmitContact } from "@/lib/api-client";
@@ -571,12 +571,6 @@ export default function Home() {
               <p className="text-[#BFC5CC] mb-8">Have a project in mind? Send us your requirements and our engineers will come back with a detailed technical proposal — usually within 24 hours.</p>
 
               <div className="space-y-4">
-                <a href={`tel:${COMPANY_INFO.phone}`} className="flex items-center gap-3 text-white group">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center group-hover:bg-[#2E7AF9] transition-colors">
-                    <Phone size={16} />
-                  </div>
-                  <span className="font-medium">{COMPANY_INFO.phone}</span>
-                </a>
                 <a href={`mailto:${COMPANY_INFO.email}`} className="flex items-center gap-3 text-white group">
                   <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center group-hover:bg-[#2E7AF9] transition-colors">
                     <Mail size={16} />

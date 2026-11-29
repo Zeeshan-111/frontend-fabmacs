@@ -53,7 +53,7 @@ function renderLayout({ title, bodyHtml, company }) {
   <footer>
     <p><strong>${escapeHtml(company.name)}</strong> — Industrial Conveying, Mixing &amp; Packaging Equipment Manufacturer</p>
     <p>Address: ${escapeHtml(company.address)}</p>
-    <p>Phone: ${escapeHtml(company.phone)} | Email: ${escapeHtml(company.email)}</p>
+    <p>Email: ${escapeHtml(company.email)}</p>
   </footer>
 </div>`.trim();
 }
@@ -179,7 +179,7 @@ async function main() {
       description:
         "Contact FABMACS INNOVATION in Old Faridabad, Haryana for custom conveyor, bucket elevator, ribbon blender, and auger filler quotations.",
       heading: "Contact FABMACS INNOVATION",
-      body: `<p>Reach our engineering team at ${escapeHtml(COMPANY_INFO.email)} or ${escapeHtml(COMPANY_INFO.phone)}. Facility: ${escapeHtml(COMPANY_INFO.address)}.</p>`,
+      body: `<p>Reach our engineering team at ${escapeHtml(COMPANY_INFO.email)}. Facility: ${escapeHtml(COMPANY_INFO.address)}.</p>`,
     },
     {
       path: "/blog",

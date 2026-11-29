@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, MapPin, Phone, Mail, Award, Users, Factory, Globe } from "lucide-react";
+import { ArrowRight, MapPin, Mail, Award, Users, Factory, Globe } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
 
@@ -162,10 +162,6 @@ export default function About() {
                 <div className="flex items-start gap-3">
                   <MapPin size={18} className="text-[#2E7AF9] mt-0.5 flex-shrink-0" />
                   <span className="text-gray-600 text-sm">Plot No. 18, 16/6 Mathura Road, Old Faridabad, Haryana 121002, India</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Phone size={18} className="text-[#2E7AF9] flex-shrink-0" />
-                  <a href="tel:+919354900604" className="text-gray-600 text-sm hover:text-[#0F3D8F] transition-colors">+91 9354900604</a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail size={18} className="text-[#2E7AF9] flex-shrink-0" />
