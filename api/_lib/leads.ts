@@ -1,7 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { Pool } from "pg";
+import pg, { type Pool as PgPool } from "pg";
 import nodemailer from "nodemailer";
 import { z } from "zod";
+
+const { Pool } = pg;
 
 export type LeadType = "contact" | "quote" | "brochure" | "callback" | "oem";
 
@@ -21,10 +23,10 @@ export interface LeadRecord {
 
 const DEFAULT_NOTIFY_TO = "zeeshan@fabmacs.com, info@fabmacs.com";
 
-let pool: Pool | null = null;
+let pool: PgPool | null = null;
 let tableReady = false;
 
-function getPool(): Pool | null {
+function getPool(): PgPool | null {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) return null;
   if (!pool) {
@@ -39,7 +41,7 @@ function getPool(): Pool | null {
   return pool;
 }
 
-async function ensureLeadsTable(db: Pool): Promise<void> {
+async function ensureLeadsTable(db: PgPool): Promise<void> {
   if (tableReady) return;
   await db.query(`
     CREATE TABLE IF NOT EXISTS leads (
