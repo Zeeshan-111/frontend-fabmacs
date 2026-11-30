@@ -221,6 +221,37 @@ export default function Contact() {
               </div>
             </div>
           </div>
+
+          {/* Google Maps Embed */}
+          <div className="mt-10 bg-white border border-[#BFC5CC]/40 rounded-2xl overflow-hidden shadow-sm">
+            <div className="px-6 py-4 border-b border-[#BFC5CC]/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-black text-[#0D1B2A]">Visit Our Manufacturing Facility</h2>
+                <p className="text-xs text-gray-500">
+                  Plot No. 18, 16/6 Mathura Road, Old Faridabad, Haryana 121002, India
+                </p>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=28.4089,77.3178"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[#0F3D8F] hover:text-[#2E7AF9] transition-colors"
+              >
+                Open in Google Maps →
+              </a>
+            </div>
+            <iframe
+              title="FABMACS INNOVATION — Old Faridabad Location"
+              src="https://maps.google.com/maps?q=28.4089,77.3178&z=16&output=embed"
+              width="100%"
+              height="400"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full block"
+            />
+          </div>
         </div>
       </section>
     </div>
