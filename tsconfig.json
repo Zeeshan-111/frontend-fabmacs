@@ -20,10 +20,8 @@
     "alwaysStrict": true,
     "skipLibCheck": true,
     "target": "es2022",
-    "noEmit": true,
     "jsx": "react-jsx",
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
     "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./src/*"]
