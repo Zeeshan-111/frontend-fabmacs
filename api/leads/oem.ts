@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { createLeadAndNotify, escapeHtml, requirePost } from "../_lib/leads";
+import { createLeadAndNotify, escapeHtml, requirePost } from "../_lib/leads.js";
 
 const oemSchema = z.object({
   name: z.string().trim().min(1),

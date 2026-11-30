@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createLeadAndNotify, quoteSchema, requirePost } from "../_lib/leads";
+import { createLeadAndNotify, quoteSchema, requirePost } from "../_lib/leads.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requirePost(req, res)) return;

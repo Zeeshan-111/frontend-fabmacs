@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { checkAdminAuth, getLeadStatsData } from "../_lib/leads";
+import { checkAdminAuth, getLeadStatsData } from "../_lib/leads.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {
