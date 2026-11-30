@@ -7,7 +7,17 @@ const TYPE_LABELS: Record<string, { label: string; color: string; bg: string }> 
   contact:  { label: "Contact",  color: "text-green-700", bg: "bg-green-50 border-green-200" },
   brochure: { label: "Brochure", color: "text-purple-700",bg: "bg-purple-50 border-purple-200" },
   callback: { label: "Callback", color: "text-orange-700",bg: "bg-orange-50 border-orange-200" },
+  oem:      { label: "OEM",      color: "text-indigo-700",bg: "bg-indigo-50 border-indigo-200" },
 };
+
+function parseOemField(message: string | null | undefined, prefix: string): string {
+  if (!message) return "—";
+  const part = message
+    .split("|")
+    .map((s) => s.trim())
+    .find((s) => s.toLowerCase().startsWith(prefix.toLowerCase()));
+  return part ? part.slice(prefix.length).trim() || "—" : "—";
+}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
@@ -68,7 +78,7 @@ export default function Admin() {
 
         {/* Filter Tabs */}
         <div className="flex gap-2 flex-wrap mb-5">
-          {["all", "quote", "contact", "brochure", "callback"].map((tab) => (
+          {["all", "quote", "contact", "callback", "brochure", "oem"].map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
@@ -94,6 +104,45 @@ export default function Admin() {
             <Users size={36} className="mx-auto mb-3 opacity-40" />
             <p className="font-medium">No leads yet</p>
             <p className="text-sm mt-1">Leads will appear here once forms are submitted.</p>
+          </div>
+        ) : filter === "oem" ? (
+          <div className="bg-white border border-[#BFC5CC]/40 rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#F5F7FA] border-b border-[#BFC5CC]/40 text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <tr>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Name</th>
+                    <th className="px-4 py-3">Company</th>
+                    <th className="px-4 py-3">Phone</th>
+                    <th className="px-4 py-3">Product</th>
+                    <th className="px-4 py-3">Material</th>
+                    <th className="px-4 py-3">NDA</th>
+                    <th className="px-4 py-3">Message</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#BFC5CC]/30">
+                  {filtered.map((lead) => (
+                    <tr key={lead.id} className="hover:bg-[#F5F7FA]/60">
+                      <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
+                        {lead.createdAt ? formatDate(String(lead.createdAt)) : "—"}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-[#0D1B2A]">{lead.name}</td>
+                      <td className="px-4 py-3 text-gray-600">{lead.company || "—"}</td>
+                      <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{lead.phone || "—"}</td>
+                      <td className="px-4 py-3 text-gray-600">{lead.product || "—"}</td>
+                      <td className="px-4 py-3 text-gray-600">{parseOemField(lead.message, "Material:")}</td>
+                      <td className="px-4 py-3 text-gray-600">{parseOemField(lead.message, "NDA:")}</td>
+                      <td className="px-4 py-3 text-gray-600 max-w-xs truncate" title={lead.message || ""}>
+                        {parseOemField(lead.message, "Requirements:") !== "—"
+                          ? parseOemField(lead.message, "Requirements:")
+                          : lead.message || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">

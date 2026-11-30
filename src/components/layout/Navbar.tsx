@@ -5,8 +5,10 @@ import { Menu, X } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 
 const navLinks = [
+  { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
   { label: "Industries", href: "/industries" },
+  { label: "OEM", href: "/oem" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },

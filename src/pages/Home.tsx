@@ -378,6 +378,75 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── OEM & CONTRACT MANUFACTURING ── */}
+      <section className="py-20 bg-[#0D1B2A] relative overflow-hidden">
+        <div className="absolute inset-0 hero-grid opacity-40" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RevealSection className="text-center mb-12">
+            <p className="text-[#2E7AF9] text-xs font-bold uppercase tracking-widest mb-3">
+              Your Brand. Our Precision.
+            </p>
+            <h2 className="text-3xl lg:text-4xl font-black text-white mb-4">
+              OEM &amp; Contract Manufacturing
+            </h2>
+            <p className="text-[#BFC5CC] max-w-2xl mx-auto">
+              Complete OEM and white-label manufacturing for industrial equipment brands and EPC contractors across India, UAE and Europe.
+            </p>
+          </RevealSection>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            {[
+              {
+                title: "White Label Manufacturing",
+                desc: "We manufacture, you brand it. Your logo, label — our precision engineering.",
+              },
+              {
+                title: "Custom to Your Drawings",
+                desc: "Send specs or drawings. We fabricate in MS or SS grade — any capacity.",
+              },
+              {
+                title: "NDA Protected",
+                desc: "Confidentiality guaranteed. NDA signed before every project starts.",
+              },
+            ].map((card, i) => (
+              <RevealSection key={card.title} delay={i * 0.08}>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-7 h-full">
+                  <h3 className="font-bold text-white text-lg mb-2">{card.title}</h3>
+                  <p className="text-sm text-[#BFC5CC] leading-relaxed">{card.desc}</p>
+                </div>
+              </RevealSection>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
+            {[
+              "Z Bucket Elevator",
+              "Screw Conveyor",
+              "Ribbon Blender",
+              "Belt Conveyor",
+              "Auger Filler",
+              "+5 More",
+            ].map((tag) => (
+              <span
+                key={tag}
+                className="px-3.5 py-1.5 rounded-full bg-[#2E7AF9]/15 border border-[#2E7AF9]/30 text-[#BFC5CC] text-xs font-medium"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Link href="/oem">
+              <span className="inline-flex items-center gap-2 px-8 py-4 bg-[#2E7AF9] hover:bg-white hover:text-[#0F3D8F] text-white font-bold rounded-xl transition-all text-base cursor-pointer group">
+                Explore OEM Services
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ── PRODUCT SHOWCASE ── */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

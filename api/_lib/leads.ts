@@ -3,7 +3,7 @@ import { Pool } from "pg";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 
-export type LeadType = "contact" | "quote" | "brochure" | "callback";
+export type LeadType = "contact" | "quote" | "brochure" | "callback" | "oem";
 
 export interface LeadRecord {
   id: number;
@@ -59,7 +59,7 @@ async function ensureLeadsTable(db: Pool): Promise<void> {
   tableReady = true;
 }
 
-function escapeHtml(value: string | null | undefined): string {
+export function escapeHtml(value: string | null | undefined): string {
   if (!value) return "—";
   return value
     .replace(/&/g, "&amp;")
@@ -68,16 +68,50 @@ function escapeHtml(value: string | null | undefined): string {
     .replace(/"/g, "&quot;");
 }
 
-async function sendLeadNotificationEmail(
-  lead: Omit<LeadRecord, "id" | "createdAt"> & { id: number },
-): Promise<void> {
+async function sendEmail({
+  to,
+  replyTo,
+  subject,
+  text,
+  html,
+}: {
+  to: string[];
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<void> {
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey) {
+    const from = process.env.RESEND_FROM || "FABMACS INNOVATION <onboarding@resend.dev>";
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to,
+        reply_to: replyTo || undefined,
+        subject,
+        text,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`Resend API error ${res.status}: ${errBody}`);
+    }
+    return;
+  }
+
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   if (!user || !pass) return;
 
   const host = process.env.SMTP_HOST || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || "587");
-  const to = process.env.LEAD_NOTIFY_TO || DEFAULT_NOTIFY_TO;
 
   const transporter = nodemailer.createTransport({
     host,
@@ -85,6 +119,39 @@ async function sendLeadNotificationEmail(
     secure: port === 465,
     auth: { user, pass },
   });
+
+  await transporter.sendMail({
+    from: `"FABMACS Website" <${user}>`,
+    to: to.join(", "),
+    replyTo: replyTo || undefined,
+    subject,
+    text,
+    html,
+  });
+}
+
+async function sendLeadNotificationEmail(
+  lead: Omit<LeadRecord, "id" | "createdAt"> & { id: number },
+  customEmail?: { subject: string; html: string; text: string },
+): Promise<void> {
+  const hasEmail = Boolean(process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
+  if (!hasEmail) return;
+
+  const recipients = (process.env.LEAD_NOTIFY_TO || DEFAULT_NOTIFY_TO)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (customEmail) {
+    await sendEmail({
+      to: recipients,
+      replyTo: lead.email || undefined,
+      subject: customEmail.subject,
+      text: customEmail.text,
+      html: customEmail.html,
+    });
+    return;
+  }
 
   const label = lead.type.toUpperCase();
   const subject = `[FABMACS ${label}] New enquiry from ${lead.name}${lead.product ? ` — ${lead.product}` : ""}`;
@@ -115,9 +182,8 @@ async function sendLeadNotificationEmail(
     )
     .join("");
 
-  await transporter.sendMail({
-    from: `"FABMACS Website" <${user}>`,
-    to,
+  await sendEmail({
+    to: recipients,
     replyTo: lead.email || undefined,
     subject,
     text,
@@ -142,22 +208,24 @@ export async function createLeadAndNotify(input: {
   product?: string | null;
   message?: string | null;
   preferredTime?: string | null;
-}): Promise<{ id: number }> {
+  customEmail?: { subject: string; html: string; text: string };
+}): Promise<{ id: number; createdAt: string }> {
   const db = getPool();
-  const hasEmail = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  const hasEmail = Boolean(process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
 
   if (!db && !hasEmail) {
-    throw new Error("Server not configured: set DATABASE_URL and/or SMTP_USER + SMTP_PASS");
+    throw new Error("Server not configured: set DATABASE_URL and/or RESEND_API_KEY / SMTP_USER + SMTP_PASS");
   }
 
   let id = Math.floor(Date.now() / 1000);
+  let createdAt = new Date().toISOString();
 
   if (db) {
     await ensureLeadsTable(db);
-    const result = await db.query<{ id: number }>(
+    const result = await db.query<{ id: number; created_at: Date }>(
       `INSERT INTO leads (type, name, email, phone, company, industry, product, message, preferred_time)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING id`,
+       RETURNING id, created_at`,
       [
         input.type,
         input.name,
@@ -171,29 +239,33 @@ export async function createLeadAndNotify(input: {
       ],
     );
     id = result.rows[0].id;
+    createdAt = new Date(result.rows[0].created_at).toISOString();
   }
 
   if (hasEmail) {
     try {
-      await sendLeadNotificationEmail({
-        id,
-        type: input.type,
-        name: input.name,
-        email: input.email,
-        phone: input.phone ?? null,
-        company: input.company ?? null,
-        industry: input.industry ?? null,
-        product: input.product ?? null,
-        message: input.message ?? null,
-        preferredTime: input.preferredTime ?? null,
-      });
+      await sendLeadNotificationEmail(
+        {
+          id,
+          type: input.type,
+          name: input.name,
+          email: input.email,
+          phone: input.phone ?? null,
+          company: input.company ?? null,
+          industry: input.industry ?? null,
+          product: input.product ?? null,
+          message: input.message ?? null,
+          preferredTime: input.preferredTime ?? null,
+        },
+        input.customEmail,
+      );
     } catch (err) {
       console.error("Failed to send lead notification email:", err);
       if (!db) throw err;
     }
   }
 
-  return { id };
+  return { id, createdAt };
 }
 
 export async function listLeads(limit = 100): Promise<LeadRecord[]> {
@@ -237,7 +309,7 @@ export async function listLeads(limit = 100): Promise<LeadRecord[]> {
 export async function getLeadStatsData() {
   const db = getPool();
   if (!db) {
-    return { total: 0, contacts: 0, quotes: 0, brochures: 0, callbacks: 0, recent: [] as LeadRecord[] };
+    return { total: 0, contacts: 0, quotes: 0, brochures: 0, callbacks: 0, oems: 0, recent: [] as LeadRecord[] };
   }
   await ensureLeadsTable(db);
   const countsRes = await db.query<{ type: string; cnt: string }>(
@@ -257,6 +329,7 @@ export async function getLeadStatsData() {
     quotes: byType.quote ?? 0,
     brochures: byType.brochure ?? 0,
     callbacks: byType.callback ?? 0,
+    oems: byType.oem ?? 0,
     recent,
   };
 }
@@ -270,7 +343,7 @@ export function requirePost(req: VercelRequest, res: VercelResponse): boolean {
 }
 
 export function checkAdminAuth(req: VercelRequest, res: VercelResponse): boolean {
-  const secret = process.env.ADMIN_API_KEY;
+  const secret = process.env.ADMIN_API_KEY || process.env.ADMIN_KEY;
   if (!secret) return true;
   const provided = req.headers["x-api-key"];
   if (!provided || provided !== secret) {

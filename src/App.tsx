@@ -13,6 +13,7 @@ import IndustryDetail from "@/pages/IndustryDetail";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Blog from "@/pages/Blog";
+import Oem from "@/pages/Oem";
 import QuoteModalProvider from "@/components/modals/QuoteModalProvider";
 import SchemaOrg from "@/components/seo/SchemaOrg";
 import Admin from "@/pages/Admin";
@@ -34,6 +35,7 @@ function Router() {
               <Route path="/products/:slug" component={ProductDetail} />
               <Route path="/industries" component={Industries} />
               <Route path="/industries/:slug" component={IndustryDetail} />
+              <Route path="/oem" component={Oem} />
               <Route path="/about" component={About} />
               <Route path="/contact" component={Contact} />
               <Route path="/blog" component={Blog} />

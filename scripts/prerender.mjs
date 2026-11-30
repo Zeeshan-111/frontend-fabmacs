@@ -41,6 +41,7 @@ function renderLayout({ title, bodyHtml, company }) {
       <a href="/">${escapeHtml(company.name)}</a>
       <a href="/products">Products</a>
       <a href="/industries">Industries</a>
+      <a href="/oem">OEM</a>
       <a href="/about">About</a>
       <a href="/blog">Blog</a>
       <a href="/contact">Contact</a>
@@ -164,6 +165,14 @@ async function main() {
         "Custom material handling and processing machinery for Food Processing, Pharmaceutical, Packaging, Chemical, Cosmetic, Nutraceutical, Dairy, and Agriculture.",
       heading: "Industries We Serve Across India",
       body: `<ul>${industryListHtml}</ul>`,
+    },
+    {
+      path: "/oem",
+      title: "OEM & Contract Manufacturing | FABMACS INNOVATION Faridabad",
+      description:
+        "FABMACS INNOVATION offers OEM and white-label manufacturing of bucket elevators, screw conveyors, ribbon blenders and conveyor systems from Faridabad India. Custom MS & SS grade fabrication for food, pharma, chemical industries. Export to UAE and Europe.",
+      heading: "OEM & Contract Manufacturing",
+      body: `<p>Your Brand. Our Precision. Delivered from Faridabad. FABMACS INNOVATION is a trusted OEM manufacturing partner for industrial equipment brands, EPC contractors, and packaging companies across India, UAE, and Europe.</p><ul>${productListHtml}</ul>`,
     },
     {
       path: "/about",
