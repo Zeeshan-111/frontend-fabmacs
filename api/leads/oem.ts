@@ -100,25 +100,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     "View: https://www.fabmacs.com/admin",
   ].join("\n");
 
-  const { id } = await createLeadAndNotify({
-    type: "oem",
-    name,
-    email,
-    phone,
-    company,
-    industry: industry ?? null,
-    product,
-    message: formattedMessage || null,
-    customEmail: {
-      subject: `🏭 New OEM Enquiry — ${name} | ${company}`,
-      html,
-      text,
-    },
-  });
+  try {
+    const { id } = await createLeadAndNotify({
+      type: "oem",
+      name,
+      email,
+      phone,
+      company,
+      industry: industry ?? null,
+      product,
+      message: formattedMessage || null,
+      customEmail: {
+        subject: `🏭 New OEM Enquiry — ${name} | ${company}`,
+        html,
+        text,
+      },
+    });
 
-  res.status(201).json({
-    success: true,
-    message: "OEM enquiry received",
-    id,
-  });
+    res.status(201).json({
+      success: true,
+      message: "OEM enquiry received",
+      id,
+    });
+  } catch (err) {
+    console.error("OEM lead error:", err);
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Internal server error",
+    });
+  }
 }
