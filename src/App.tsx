@@ -17,12 +17,14 @@ import Oem from "@/pages/Oem";
 import QuoteModalProvider from "@/components/modals/QuoteModalProvider";
 import SchemaOrg from "@/components/seo/SchemaOrg";
 import Admin from "@/pages/Admin";
+import AdminLogin from "@/pages/AdminLogin";
 
 const queryClient = new QueryClient();
 
 function Router() {
   return (
     <Switch>
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={Admin} />
       <Route>
         <>

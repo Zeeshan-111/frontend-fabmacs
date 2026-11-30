@@ -270,10 +270,46 @@ export async function createLeadAndNotify(input: {
   return { id, createdAt };
 }
 
-export async function listLeads(limit = 100): Promise<LeadRecord[]> {
+export async function checkDatabaseHealth(): Promise<"connected" | "not_configured" | "error"> {
+  const db = getPool();
+  if (!db) return "not_configured";
+  try {
+    await db.query("SELECT 1");
+    await ensureLeadsTable(db);
+    return "connected";
+  } catch (err) {
+    console.error("Database healthcheck failed:", err);
+    return "error";
+  }
+}
+
+export async function listLeads(options?: {
+  limit?: number;
+  type?: string;
+  search?: string;
+}): Promise<LeadRecord[]> {
   const db = getPool();
   if (!db) return [];
   await ensureLeadsTable(db);
+
+  const limit = options?.limit ?? 200;
+  const conditions: string[] = [];
+  const params: Array<string | number> = [];
+
+  if (options?.type && options.type !== "all") {
+    params.push(options.type);
+    conditions.push(`type = $${params.length}`);
+  }
+
+  if (options?.search && options.search.trim()) {
+    params.push(`%${options.search.trim()}%`);
+    const idx = params.length;
+    conditions.push(`(name ILIKE $${idx} OR COALESCE(phone, '') ILIKE $${idx} OR COALESCE(company, '') ILIKE $${idx} OR email ILIKE $${idx})`);
+  }
+
+  params.push(limit);
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
   const result = await db.query<{
     id: number;
     type: string;
@@ -289,9 +325,10 @@ export async function listLeads(limit = 100): Promise<LeadRecord[]> {
   }>(
     `SELECT id, type, name, email, phone, company, industry, product, message, preferred_time, created_at
      FROM leads
+     ${whereClause}
      ORDER BY created_at DESC
-     LIMIT $1`,
-    [limit],
+     LIMIT $${params.length}`,
+    params,
   );
   return result.rows.map((r) => ({
     id: r.id,
@@ -311,7 +348,7 @@ export async function listLeads(limit = 100): Promise<LeadRecord[]> {
 export async function getLeadStatsData() {
   const db = getPool();
   if (!db) {
-    return { total: 0, contacts: 0, quotes: 0, brochures: 0, callbacks: 0, oems: 0, recent: [] as LeadRecord[] };
+    return { total: 0, quote: 0, contact: 0, callback: 0, brochure: 0, oem: 0 };
   }
   await ensureLeadsTable(db);
   const countsRes = await db.query<{ type: string; cnt: string }>(
@@ -324,15 +361,13 @@ export async function getLeadStatsData() {
     byType[row.type] = n;
     total += n;
   }
-  const recent = await listLeads(5);
   return {
     total,
-    contacts: byType.contact ?? 0,
-    quotes: byType.quote ?? 0,
-    brochures: byType.brochure ?? 0,
-    callbacks: byType.callback ?? 0,
-    oems: byType.oem ?? 0,
-    recent,
+    quote: byType.quote ?? 0,
+    contact: byType.contact ?? 0,
+    callback: byType.callback ?? 0,
+    brochure: byType.brochure ?? 0,
+    oem: byType.oem ?? 0,
   };
 }
 
