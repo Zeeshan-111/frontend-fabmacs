@@ -6,6 +6,7 @@ import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { PRODUCTS, INDUSTRIES, COMPANY_INFO } from "@/lib/data";
 import { useSubmitContact } from "@/lib/api-client";
 import BrochureModal from "@/components/modals/BrochureModal";
+import ZBucketElevatorHero from "@/components/hero/ZBucketElevatorHero";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
 
 function StatCounter({ end, suffix = "", label }: { end: number; suffix?: string; label: string }) {
@@ -263,66 +264,70 @@ export default function Home() {
         <div className="absolute top-1/3 -left-48 w-[400px] h-[400px] rounded-full bg-[#2E7AF9]/5 blur-3xl" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full">
-          <div className="max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2E7AF9]/15 border border-[#2E7AF9]/30 mb-6"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2E7AF9]" />
-              <span className="text-[#BFC5CC] text-xs font-medium tracking-wide uppercase">Industrial Equipment Manufacturer · Faridabad, India</span>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6"
-            >
-              Engineering <br />
-              <span className="text-gradient">Precision</span> Into<br />
-              Every Process
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-[#BFC5CC] text-lg sm:text-xl leading-relaxed mb-10 max-w-xl"
-            >
-              Custom-engineered conveying, mixing, filling, and packaging equipment for India's most demanding industrial plants.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <button
-                onClick={() => open()}
-                className="px-8 py-4 bg-[#2E7AF9] hover:bg-white hover:text-[#0F3D8F] text-white font-bold rounded-xl transition-all text-base group flex items-center gap-2 justify-center"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2E7AF9]/15 border border-[#2E7AF9]/30 mb-6"
               >
-                Get a Quote
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </button>
-              <button
-                onClick={() => setBrochureOpen(true)}
-                className="px-8 py-4 border border-white/30 hover:border-white/60 text-white font-semibold rounded-xl transition-all text-base"
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E7AF9]" />
+                <span className="text-[#BFC5CC] text-xs font-medium tracking-wide uppercase">Industrial Equipment Manufacturer · Faridabad, India</span>
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6"
               >
-                Download Brochure
-              </button>
+                Engineering <br />
+                <span className="text-gradient">Precision</span> Into<br />
+                Every Process
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="text-[#BFC5CC] text-lg sm:text-xl leading-relaxed mb-10 max-w-xl"
+              >
+                Custom-engineered conveying, mixing, filling, and packaging equipment for India's most demanding industrial plants.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="flex flex-col sm:flex-row gap-4"
+              >
+                <button
+                  onClick={() => open()}
+                  className="px-8 py-4 bg-[#2E7AF9] hover:bg-white hover:text-[#0F3D8F] text-white font-bold rounded-xl transition-all text-base group flex items-center gap-2 justify-center"
+                >
+                  Get a Quote
+                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                </button>
+                <button
+                  onClick={() => setBrochureOpen(true)}
+                  className="px-8 py-4 border border-white/30 hover:border-white/60 text-white font-semibold rounded-xl transition-all text-base"
+                >
+                  Download Brochure
+                </button>
+              </motion.div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="lg:col-span-5 flex items-center justify-center"
+            >
+              <ZBucketElevatorHero />
             </motion.div>
           </div>
         </div>
-<div className="absolute right-0 top-1/2 -translate-y-1/2 w-[48%] max-w-[650px] hidden lg:flex items-center justify-center">
-  <img
-    src="/hero-product.png"
-    alt="FABMACS Industrial Equipment"
-    className="w-full h-auto object-contain"
-  />
-</div>
         {/* Scroll indicator */}
         <motion.div
           initial={{ opacity: 0 }}
