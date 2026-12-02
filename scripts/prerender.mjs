@@ -91,15 +91,33 @@ function injectPageMeta(templateHtml, { title, description, canonical, bodyHtml 
       `<meta name="twitter:description" content="${safeDesc}" />`,
     );
 
+  const prerenderStyle = `  <style>
+    #root:has([data-prerendered="true"]) {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0D1B2A 0%, #0F3D8F 100%);
+    }
+    [data-prerendered="true"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>`;
+
   if (/<link\s+rel="canonical"/i.test(html)) {
     html = html.replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-      `<link rel="canonical" href="${safeCanonical}" />`,
+      `<link rel="canonical" href="${safeCanonical}" />\n${prerenderStyle}`,
     );
   } else {
     html = html.replace(
       /<\/head>/i,
-      `  <link rel="canonical" href="${safeCanonical}" />\n  </head>`,
+      `  <link rel="canonical" href="${safeCanonical}" />\n${prerenderStyle}\n  </head>`,
     );
   }
 
