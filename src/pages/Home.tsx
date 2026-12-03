@@ -8,6 +8,7 @@ import { useSubmitContact } from "@/lib/api-client";
 import BrochureModal from "@/components/modals/BrochureModal";
 import ZBucketElevatorHero from "@/components/hero/ZBucketElevatorHero";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 function StatCounter({ end, suffix = "", label }: { end: number; suffix?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -218,10 +219,8 @@ export default function Home() {
   const contactMutation = useSubmitContact();
 
   useSEO({
-    title: "FABMACS INNOVATION | Industrial Equipment Manufacturer in Faridabad, India",
-    description: "FABMACS INNOVATION — Leading conveyor, bucket elevator, ribbon blender & auger filler manufacturer in Faridabad, Haryana. Custom industrial equipment for food, pharma, chemical & packaging industries across India. 500+ installations. 15+ years.",
+    ...STATIC_PAGE_SEO.home,
     canonical: `${BASE_URL}/`,
-    keywords: "conveyor manufacturer Faridabad, bucket elevator manufacturer Haryana, industrial equipment manufacturer Faridabad, FABMACS INNOVATION, material handling equipment India, ribbon blender manufacturer, auger filler manufacturer Faridabad",
     schema: [
       {
         "@context": "https://schema.org",

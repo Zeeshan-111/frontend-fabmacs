@@ -4,15 +4,14 @@ import { CheckCircle, Loader2, Phone, Mail, MapPin, Clock, MessageCircle } from 
 import { useSubmitContact, useSubmitCallback } from "@/lib/api-client";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 export default function Contact() {
   const { open } = useQuoteModal();
 
   useSEO({
-    title: "Contact FABMACS INNOVATION | Get a Quote — Industrial Equipment Manufacturer Faridabad",
-    description: "Contact FABMACS INNOVATION for a custom equipment quote. Email info@fabmacs.com or visit us at Plot No. 18, 16/6 Mathura Road, Old Faridabad, Haryana 121002. Engineering team available Mon–Sat.",
+    ...STATIC_PAGE_SEO.contact,
     canonical: `${BASE_URL}/contact`,
-    keywords: "contact FABMACS INNOVATION, industrial equipment quote Faridabad, conveyor manufacturer contact India, get quote material handling equipment",
     schema: {
       "@context": "https://schema.org",
       "@type": "ContactPage",

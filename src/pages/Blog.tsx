@@ -4,6 +4,7 @@ import { motion, useInView } from "framer-motion";
 import { ArrowRight, Calendar, Clock, Tag } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -78,10 +79,8 @@ export default function Blog() {
   const { open } = useQuoteModal();
 
   useSEO({
-    title: "Industrial Equipment Blog | Conveyor & Material Handling Insights — FABMACS INNOVATION",
-    description: "Expert insights on conveyor selection, material handling best practices, cGMP compliance, bucket elevator maintenance, and industrial equipment trends. From FABMACS INNOVATION engineers in Faridabad.",
+    ...STATIC_PAGE_SEO.blog,
     canonical: `${BASE_URL}/blog`,
-    keywords: "industrial equipment blog India, conveyor selection guide, material handling tips, bucket elevator maintenance, food processing equipment articles, FABMACS INNOVATION blog"
   });
 
   return (

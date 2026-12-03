@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle, ChevronRight } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { PRODUCTS, INDUSTRIES } from "@/lib/data";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { getProductSEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,12 +21,14 @@ export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { open } = useQuoteModal();
   const product = PRODUCTS.find((p) => p.slug === slug);
+  const productMeta = product ? getProductSEO(product) : null;
 
   useSEO({
-    title: product ? `${product.name} | Industrial Equipment Manufacturer Faridabad — FABMACS INNOVATION` : "Product | FABMACS INNOVATION",
-    description: product ? `${product.name} — ${product.shortDescription} Custom engineered by FABMACS INNOVATION, Faridabad. MS/SS construction, on-site installation & commissioning. Get a quote today.` : "Industrial equipment by FABMACS INNOVATION, Faridabad.",
+    title: productMeta ? productMeta.title : "Product Not Found | FABMACS INNOVATION",
+    description: productMeta ? productMeta.description : "Industrial equipment by FABMACS INNOVATION, Faridabad.",
     canonical: product ? `${BASE_URL}/products/${product.slug}` : undefined,
-    keywords: product ? `${product.name} manufacturer Faridabad, ${product.name} manufacturer India, industrial equipment Haryana, FABMACS INNOVATION ${product.name}` : undefined,
+    noindex: !product,
+    keywords: productMeta?.keywords,
     schema: product ? {
       "@context": "https://schema.org",
       "@type": "Product",

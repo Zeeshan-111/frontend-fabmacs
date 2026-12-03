@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS } from "@/lib/data";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 import OemModal, { OemEnquiryForm } from "@/components/modals/OemModal";
 
 function RevealSection({
@@ -100,12 +101,8 @@ export default function Oem() {
   const [selectedProduct, setSelectedProduct] = useState("");
 
   useSEO({
-    title: "OEM & Contract Manufacturing | FABMACS INNOVATION Faridabad",
-    description:
-      "FABMACS INNOVATION offers OEM and white-label manufacturing of bucket elevators, screw conveyors, ribbon blenders and conveyor systems from Faridabad India. Custom MS & SS grade fabrication for food, pharma, chemical industries. Export to UAE and Europe.",
+    ...STATIC_PAGE_SEO.oem,
     canonical: `${BASE_URL}/oem`,
-    keywords:
-      "OEM conveyor manufacturer India, white label bucket elevator manufacturer, contract manufacturing screw conveyor Faridabad, OEM ribbon blender India, custom conveyor OEM Haryana, industrial equipment white label manufacturer",
     schema: {
       "@context": "https://schema.org",
       "@type": "Service",

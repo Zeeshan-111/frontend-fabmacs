@@ -3,6 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { ArrowRight, MapPin, Mail, Award, Users, Factory, Globe } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,10 +35,8 @@ export default function About() {
   const { open } = useQuoteModal();
 
   useSEO({
-    title: "About FABMACS INNOVATION | Industrial Equipment Manufacturer Since 2009 — Faridabad",
-    description: "Founded in 2009 in Faridabad, Haryana, FABMACS INNOVATION is a trusted manufacturer of conveyors, bucket elevators, blenders, and filling equipment. 500+ installations across 20+ Indian states. Engineering excellence backed by genuine after-sales commitment.",
+    ...STATIC_PAGE_SEO.about,
     canonical: `${BASE_URL}/about`,
-    keywords: "FABMACS INNOVATION about, industrial equipment manufacturer Faridabad since 2009, conveyor manufacturer Haryana history, material handling company India",
     schema: {
       "@context": "https://schema.org",
       "@type": "AboutPage",

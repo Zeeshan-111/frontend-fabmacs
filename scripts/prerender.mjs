@@ -5,7 +5,9 @@ import { build } from "esbuild";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
-const CACHE_FILE = path.join(ROOT_DIR, "node_modules", ".cache", "prerender-data.mjs");
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+const CACHE_DATA_FILE = path.join(ROOT_DIR, "node_modules", ".cache", "prerender-data.mjs");
+const CACHE_SEO_FILE = path.join(ROOT_DIR, "node_modules", ".cache", "prerender-seo.mjs");
 const BASE_URL = "https://www.fabmacs.com";
 
 function escapeHtml(value) {
@@ -16,20 +18,20 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
-async function loadSiteData() {
-  fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+async function bundleAndImport(entryFile, outFile) {
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
   await build({
-    entryPoints: [path.join(ROOT_DIR, "src", "lib", "data.ts")],
+    entryPoints: [entryFile],
     bundle: true,
     format: "esm",
     platform: "node",
-    outfile: CACHE_FILE,
+    outfile: outFile,
     logLevel: "silent",
   });
   try {
-    return await import(`${pathToFileURL(CACHE_FILE).href}?t=${Date.now()}`);
+    return await import(`${pathToFileURL(outFile).href}?t=${Date.now()}`);
   } finally {
-    fs.rmSync(CACHE_FILE, { force: true });
+    fs.rmSync(outFile, { force: true });
   }
 }
 
@@ -59,7 +61,7 @@ function renderLayout({ title, bodyHtml, company }) {
 </div>`.trim();
 }
 
-function injectPageMeta(templateHtml, { title, description, canonical, bodyHtml }) {
+function injectPageMeta(templateHtml, { title, description, canonical, bodyHtml, jsonLd }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safeCanonical = escapeHtml(canonical);
@@ -109,15 +111,19 @@ function injectPageMeta(templateHtml, { title, description, canonical, bodyHtml 
     }
   </style>`;
 
+  const schemaTag = jsonLd
+    ? `\n  <script type="application/ld+json" data-seo-id="prerendered-schema">${JSON.stringify(jsonLd).replace(/<\//g, "<\\/")}</script>`
+    : "";
+
   if (/<link\s+rel="canonical"/i.test(html)) {
     html = html.replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-      `<link rel="canonical" href="${safeCanonical}" />\n${prerenderStyle}`,
+      `<link rel="canonical" href="${safeCanonical}" />${schemaTag}\n${prerenderStyle}`,
     );
   } else {
     html = html.replace(
       /<\/head>/i,
-      `  <link rel="canonical" href="${safeCanonical}" />\n${prerenderStyle}\n  </head>`,
+      `  <link rel="canonical" href="${safeCanonical}" />${schemaTag}\n${prerenderStyle}\n  </head>`,
     );
   }
 
@@ -131,6 +137,22 @@ function writeRoute(routePath, html) {
   fs.writeFileSync(outFile, html, "utf8");
 }
 
+function generateSitemap(routes) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = routes
+    .map((r) => {
+      const loc = r.path === "/" ? `${BASE_URL}/` : `${BASE_URL}${r.path}`;
+      const changefreq = r.changefreq || "monthly";
+      const priority = r.priority || "0.8";
+      return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    })
+    .join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), xml, "utf8");
+  fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), xml, "utf8");
+}
+
 async function main() {
   const indexHtmlPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
@@ -138,7 +160,14 @@ async function main() {
   }
 
   const templateHtml = fs.readFileSync(indexHtmlPath, "utf8");
-  const { PRODUCTS, INDUSTRIES, COMPANY_INFO } = await loadSiteData();
+  const { PRODUCTS, INDUSTRIES, COMPANY_INFO } = await bundleAndImport(
+    path.join(ROOT_DIR, "src", "lib", "data.ts"),
+    CACHE_DATA_FILE,
+  );
+  const { STATIC_PAGE_SEO, getProductSEO, getIndustrySEO } = await bundleAndImport(
+    path.join(ROOT_DIR, "src", "lib", "seoConfig.ts"),
+    CACHE_SEO_FILE,
+  );
 
   const productListHtml = PRODUCTS.map(
     (p) =>
@@ -153,10 +182,11 @@ async function main() {
   const routes = [
     {
       path: "/",
-      title: "FABMACS INNOVATION | Industrial Equipment Manufacturer in Faridabad, India",
-      description:
-        "FABMACS INNOVATION — Leading conveyor, bucket elevator, ribbon blender & auger filler manufacturer in Faridabad, Haryana. Custom industrial equipment for food, pharma, chemical & packaging industries across India.",
+      title: STATIC_PAGE_SEO.home.title,
+      description: STATIC_PAGE_SEO.home.description,
       heading: "Engineering Precision Into Every Process",
+      changefreq: "weekly",
+      priority: "1.0",
       body: `
         <p>Custom-engineered conveying, mixing, filling, and packaging equipment for India's most demanding industrial plants. 500+ installations, 15+ years experience, serving 8+ industries across 20+ Indian states.</p>
         <section>
@@ -170,55 +200,62 @@ async function main() {
     },
     {
       path: "/products",
-      title: "Industrial Conveying & Packaging Products | FABMACS INNOVATION",
-      description:
-        "Explore FABMACS INNOVATION's complete range of Z bucket elevators, inclined bucket elevators, screw conveyors, ribbon blenders, auger fillers, belt conveyors, hoppers, and platforms.",
+      title: STATIC_PAGE_SEO.products.title,
+      description: STATIC_PAGE_SEO.products.description,
       heading: "Industrial Conveying, Mixing & Filling Equipment",
+      changefreq: "weekly",
+      priority: "0.9",
       body: `<ul>${productListHtml}</ul>`,
     },
     {
       path: "/industries",
-      title: "Industries Served | FABMACS INNOVATION Faridabad",
-      description:
-        "Custom material handling and processing machinery for Food Processing, Pharmaceutical, Packaging, Chemical, Cosmetic, Nutraceutical, Dairy, and Agriculture.",
+      title: STATIC_PAGE_SEO.industries.title,
+      description: STATIC_PAGE_SEO.industries.description,
       heading: "Industries We Serve Across India",
+      changefreq: "monthly",
+      priority: "0.8",
       body: `<ul>${industryListHtml}</ul>`,
     },
     {
       path: "/oem",
-      title: "OEM & Contract Manufacturing | FABMACS INNOVATION Faridabad",
-      description:
-        "FABMACS INNOVATION offers OEM and white-label manufacturing of bucket elevators, screw conveyors, ribbon blenders and conveyor systems from Faridabad India. Custom MS & SS grade fabrication for food, pharma, chemical industries. Export to UAE and Europe.",
+      title: STATIC_PAGE_SEO.oem.title,
+      description: STATIC_PAGE_SEO.oem.description,
       heading: "OEM & Contract Manufacturing",
+      changefreq: "weekly",
+      priority: "0.9",
       body: `<p>Your Brand. Our Precision. Delivered from Faridabad. FABMACS INNOVATION is a trusted OEM manufacturing partner for industrial equipment brands, EPC contractors, and packaging companies across India, UAE, and Europe.</p><ul>${productListHtml}</ul>`,
     },
     {
       path: "/about",
-      title: "About Us | FABMACS INNOVATION — Faridabad, India",
-      description:
-        "Learn about FABMACS INNOVATION, an ISO-oriented industrial machinery manufacturer in Old Faridabad with 15+ years of engineering expertise and 500+ installations.",
+      title: STATIC_PAGE_SEO.about.title,
+      description: STATIC_PAGE_SEO.about.description,
       heading: "About FABMACS INNOVATION",
+      changefreq: "monthly",
+      priority: "0.7",
       body: `<p>Based at ${escapeHtml(COMPANY_INFO.address)}, FABMACS INNOVATION designs, fabricates, and commissions custom conveying, mixing, filling, and structural systems in MS, SS 304, and SS 316L for plants across India.</p>`,
     },
     {
       path: "/contact",
-      title: "Contact Us & Request a Quote | FABMACS INNOVATION",
-      description:
-        "Contact FABMACS INNOVATION in Old Faridabad, Haryana for custom conveyor, bucket elevator, ribbon blender, and auger filler quotations.",
+      title: STATIC_PAGE_SEO.contact.title,
+      description: STATIC_PAGE_SEO.contact.description,
       heading: "Contact FABMACS INNOVATION",
+      changefreq: "monthly",
+      priority: "0.8",
       body: `<p>Reach our engineering team at ${escapeHtml(COMPANY_INFO.email)}. Facility: ${escapeHtml(COMPANY_INFO.address)}.</p>`,
     },
     {
       path: "/blog",
-      title: "Engineering Insights & Blog | FABMACS INNOVATION",
-      description:
-        "Technical articles and guides on selecting bucket elevators, screw conveyors, ribbon blenders, and auger fillers for industrial plants.",
+      title: STATIC_PAGE_SEO.blog.title,
+      description: STATIC_PAGE_SEO.blog.description,
       heading: "Industrial Engineering Insights",
+      changefreq: "weekly",
+      priority: "0.7",
       body: `<p>Guides on material handling, hygienic SS 304/316L fabrication, powder blending, and automated packaging lines.</p>`,
     },
   ];
 
   for (const product of PRODUCTS) {
+    const meta = getProductSEO(product);
     const specsHtml = Object.entries(product.specifications)
       .map(([k, v]) => `<li><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</li>`)
       .join("");
@@ -227,9 +264,20 @@ async function main() {
 
     routes.push({
       path: `/products/${product.slug}`,
-      title: `${product.name} Manufacturer in Faridabad, India | FABMACS INNOVATION`,
-      description: `${product.name} — ${product.shortDescription} Custom engineered by FABMACS INNOVATION, Faridabad.`,
+      title: meta.title,
+      description: meta.description,
       heading: product.name,
+      changefreq: "monthly",
+      priority: "0.85",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        description: product.description,
+        image: `${BASE_URL}${product.image}`,
+        url: `${BASE_URL}/products/${product.slug}`,
+        brand: { "@type": "Brand", name: "FABMACS INNOVATION" },
+      },
       body: `
         <p><strong>Category:</strong> ${escapeHtml(product.category)}</p>
         <p>${escapeHtml(product.description)}</p>
@@ -240,11 +288,14 @@ async function main() {
   }
 
   for (const ind of INDUSTRIES) {
+    const meta = getIndustrySEO(ind);
     routes.push({
       path: `/industries/${ind.slug}`,
-      title: `${ind.name} Equipment & Conveyors | FABMACS INNOVATION`,
-      description: `${ind.name} — ${ind.description}`,
+      title: meta.title,
+      description: meta.description,
       heading: `${ind.name} Solutions`,
+      changefreq: "monthly",
+      priority: "0.8",
       body: `<p>${escapeHtml(ind.description)}</p><p>Key equipment: ${escapeHtml(ind.keyProducts.join(", "))}.</p>`,
     });
   }
@@ -261,11 +312,13 @@ async function main() {
       description: r.description,
       canonical,
       bodyHtml,
+      jsonLd: r.jsonLd,
     });
     writeRoute(r.path, html);
   }
 
-  console.log(`Prerendered ${routes.length} routes into dist/`);
+  generateSitemap(routes);
+  console.log(`Prerendered ${routes.length} routes and generated sitemap.xml into dist/`);
 }
 
 main().catch((err) => {

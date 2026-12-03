@@ -2,8 +2,14 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { ADMIN_TOKEN_KEY, useAdminAuth } from "@/hooks/useAdminAuth";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function AdminLogin() {
+  useSEO({
+    title: "Admin Login | FABMACS INNOVATION",
+    description: "Private admin login for FABMACS INNOVATION.",
+    noindex: true,
+  });
   const [, setLocation] = useLocation();
   const { isChecking, isAuthenticated } = useAdminAuth({ redirectIfUnauthenticated: false });
   const [username, setUsername] = useState("");

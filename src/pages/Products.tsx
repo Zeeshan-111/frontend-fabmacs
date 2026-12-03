@@ -5,6 +5,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { PRODUCTS, PRODUCT_CATEGORIES } from "@/lib/data";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,14 +19,15 @@ function RevealSection({ children, delay = 0, className = "" }: { children: Reac
 
 export default function Products() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("q") || "";
+  });
   const { open } = useQuoteModal();
 
   useSEO({
-    title: "Industrial Equipment Products | Conveyors, Elevators, Blenders — FABMACS INNOVATION",
-    description: "Browse FABMACS INNOVATION's complete range of industrial equipment: belt conveyors, bucket elevators, screw conveyors, ribbon blenders, auger fillers, hoppers & platforms. Custom engineered for food, pharma & chemical industries. Manufacturer in Faridabad.",
+    ...STATIC_PAGE_SEO.products,
     canonical: `${BASE_URL}/products`,
-    keywords: "belt conveyor manufacturer Faridabad, bucket elevator manufacturer India, screw conveyor manufacturer Haryana, ribbon blender manufacturer, auger filler manufacturer, industrial conveyor Faridabad",
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",

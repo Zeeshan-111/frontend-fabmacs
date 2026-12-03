@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, CheckCircle } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { INDUSTRIES, PRODUCTS } from "@/lib/data";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { getIndustrySEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -63,12 +64,14 @@ export default function IndustryDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { open } = useQuoteModal();
   const industry = INDUSTRIES.find((i) => i.slug === slug);
+  const industryMeta = industry ? getIndustrySEO(industry) : null;
 
   useSEO({
-    title: industry ? `${industry.name} Equipment Manufacturer Faridabad | FABMACS INNOVATION` : "Industry Solutions | FABMACS INNOVATION",
-    description: industry ? `FABMACS INNOVATION supplies custom industrial equipment for the ${industry.name} sector. ${industry.description} Manufactured in Faridabad, Haryana. Get a quote today.` : "Industry-specific industrial equipment by FABMACS INNOVATION, Faridabad.",
+    title: industryMeta ? industryMeta.title : "Industry Not Found | FABMACS INNOVATION",
+    description: industryMeta ? industryMeta.description : "Industry-specific industrial equipment by FABMACS INNOVATION, Faridabad.",
     canonical: industry ? `${BASE_URL}/industries/${industry.slug}` : undefined,
-    keywords: industry ? `${industry.name} equipment manufacturer India, ${industry.name} conveyor Faridabad, industrial equipment ${industry.name} sector, FABMACS INNOVATION` : undefined,
+    noindex: !industry,
+    keywords: industryMeta?.keywords,
     schema: industry ? {
       "@context": "https://schema.org",
       "@type": "Service",

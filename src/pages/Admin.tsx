@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { getGetLeadsQueryKey, getGetLeadStatsQueryKey, useGetLeads, useGetLeadStats } from "@/lib/api-client";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useSEO } from "@/hooks/useSEO";
 import {
   Users,
   MessageSquare,
@@ -62,6 +63,11 @@ function csvCell(value: string | number | null | undefined): string {
 }
 
 export default function Admin() {
+  useSEO({
+    title: "Admin Dashboard | FABMACS INNOVATION",
+    description: "Private admin portal for FABMACS INNOVATION.",
+    noindex: true,
+  });
   const { isChecking, isAuthenticated, logout } = useAdminAuth({ redirectIfUnauthenticated: true });
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");

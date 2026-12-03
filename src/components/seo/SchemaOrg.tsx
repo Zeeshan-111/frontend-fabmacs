@@ -1,127 +1,91 @@
 import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { INDUSTRIES, PRODUCTS } from "@/lib/data";
 
 const BASE_URL = "https://www.fabmacs.com";
 
-const localBusinessSchema = {
-  "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "ManufacturingBusiness"],
-  "@id": `${BASE_URL}/#organization`,
-  name: "FABMACS INNOVATION",
-  alternateName: ["FABMACS", "Fabmacs Innovation", "FABMACS PACKAGING"],
-  description: "FABMACS INNOVATION is a leading industrial equipment manufacturer in Faridabad, Haryana, India — specialising in conveyors, bucket elevators, ribbon blenders, auger fillers, screw conveyors, hoppers, and structural platforms for food processing, pharmaceutical, chemical, packaging, and nutraceutical industries.",
-  url: BASE_URL,
-  logo: {
-    "@type": "ImageObject",
-    url: `${BASE_URL}/logo-fabmacs.jpg`,
-    width: 300,
-    height: 100
-  },
-  image: `${BASE_URL}/opengraph.jpg`,
-  email: "info@fabmacs.com",
-  foundingDate: "2009",
-  numberOfEmployees: { "@type": "QuantitativeValue", value: 50 },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Plot No. 18, 16/6 Mathura Road",
-    addressLocality: "Old Faridabad",
-    addressRegion: "Haryana",
-    postalCode: "121002",
-    addressCountry: "IN"
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 28.4089,
-    longitude: 77.3178
-  },
-  areaServed: [
-    { "@type": "State", name: "Haryana" },
-    { "@type": "State", name: "Delhi" },
-    { "@type": "State", name: "Punjab" },
-    { "@type": "State", name: "Uttar Pradesh" },
-    { "@type": "State", name: "Rajasthan" },
-    { "@type": "Country", name: "India" }
-  ],
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: "09:00",
-      closes: "18:00"
-    }
-  ],
-  contactPoint: [
-    {
-      "@type": "ContactPoint",
-      email: "info@fabmacs.com",
-      contactType: "customer service",
-      areaServed: "IN"
-    }
-  ],
-  sameAs: [
-    "https://www.indiamart.com/fabmacs-innovation/",
-    "https://www.linkedin.com/company/fabmacs-innovation"
-  ],
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Industrial Equipment Catalogue",
-    itemListElement: [
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Belt Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Bucket Elevator" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Screw Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Ribbon Blender" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Auger Filler" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Modular Belt Conveyor" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Hopper" } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Industrial Platform" } }
-    ]
-  },
-  keywords: "conveyor manufacturer Faridabad, bucket elevator manufacturer Haryana, industrial equipment manufacturer Faridabad, material handling equipment India, ribbon blender manufacturer, auger filler manufacturer, screw conveyor manufacturer, FABMACS INNOVATION"
+const STATIC_ROUTE_LABELS: Record<string, string> = {
+  "/products": "Products",
+  "/industries": "Industries",
+  "/oem": "OEM Manufacturing",
+  "/about": "About Us",
+  "/contact": "Contact",
+  "/blog": "Blog",
 };
 
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": `${BASE_URL}/#website`,
-  url: BASE_URL,
-  name: "FABMACS INNOVATION",
-  description: "Industrial Equipment Manufacturer — Faridabad, India",
-  publisher: { "@id": `${BASE_URL}/#organization` },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: `${BASE_URL}/products?q={search_term_string}` },
-    "query-input": "required name=search_term_string"
-  },
-  inLanguage: "en-IN"
-};
+function buildBreadcrumbSchema(pathname: string) {
+  const cleanPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  const items: Array<{ "@type": string; position: number; name: string; item: string }> = [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${BASE_URL}/` },
+  ];
 
-const breadcrumbHome = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL }
-  ]
-};
+  if (cleanPath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: items,
+    };
+  }
+
+  if (STATIC_ROUTE_LABELS[cleanPath]) {
+    items.push({
+      "@type": "ListItem",
+      position: 2,
+      name: STATIC_ROUTE_LABELS[cleanPath],
+      item: `${BASE_URL}${cleanPath}`,
+    });
+  } else if (cleanPath.startsWith("/products/")) {
+    const slug = cleanPath.replace("/products/", "");
+    const product = PRODUCTS.find((p) => p.slug === slug);
+    items.push({ "@type": "ListItem", position: 2, name: "Products", item: `${BASE_URL}/products` });
+    if (product) {
+      items.push({
+        "@type": "ListItem",
+        position: 3,
+        name: product.name,
+        item: `${BASE_URL}/products/${product.slug}`,
+      });
+    }
+  } else if (cleanPath.startsWith("/industries/")) {
+    const slug = cleanPath.replace("/industries/", "");
+    const industry = INDUSTRIES.find((i) => i.slug === slug);
+    items.push({ "@type": "ListItem", position: 2, name: "Industries", item: `${BASE_URL}/industries` });
+    if (industry) {
+      items.push({
+        "@type": "ListItem",
+        position: 3,
+        name: industry.name,
+        item: `${BASE_URL}/industries/${industry.slug}`,
+      });
+    }
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items,
+  };
+}
 
 export default function SchemaOrg() {
+  const [location] = useLocation();
+
   useEffect(() => {
-    const schemas = [localBusinessSchema, websiteSchema, breadcrumbHome];
-    schemas.forEach((schema, i) => {
-      const id = `global-schema-${i}`;
-      let el = document.querySelector(`script[data-seo-id="${id}"]`);
-      if (!el) {
-        el = document.createElement("script");
-        el.setAttribute("type", "application/ld+json");
-        el.setAttribute("data-seo-id", id);
-        document.head.appendChild(el);
-      }
-      el.textContent = JSON.stringify(schema);
-    });
+    const pathname = location.split("?")[0] || "/";
+    const id = "global-breadcrumb-schema";
+    let el = document.querySelector(`script[data-seo-id="${id}"]`);
+    if (!el) {
+      el = document.createElement("script");
+      el.setAttribute("type", "application/ld+json");
+      el.setAttribute("data-seo-id", id);
+      document.head.appendChild(el);
+    }
+    el.textContent = JSON.stringify(buildBreadcrumbSchema(pathname));
+
     return () => {
-      for (let i = 0; i < 3; i++) {
-        document.querySelector(`script[data-seo-id="global-schema-${i}"]`)?.remove();
-      }
+      document.querySelector(`script[data-seo-id="${id}"]`)?.remove();
     };
-  }, []);
+  }, [location]);
 
   return null;
 }

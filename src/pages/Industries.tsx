@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useQuoteModal } from "@/components/modals/QuoteModalProvider";
 import { INDUSTRIES, PRODUCTS } from "@/lib/data";
 import { useSEO, BASE_URL } from "@/hooks/useSEO";
+import { STATIC_PAGE_SEO } from "@/lib/seoConfig";
 
 function RevealSection({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,10 +21,8 @@ export default function Industries() {
   const { open } = useQuoteModal();
 
   useSEO({
-    title: "Industries Served | Food, Pharma, Chemical, Packaging — FABMACS INNOVATION Faridabad",
-    description: "FABMACS INNOVATION manufactures custom industrial equipment for food processing, pharmaceutical, chemical, packaging, dairy, nutraceutical, cosmetic, and agriculture industries across India. Based in Faridabad, Haryana.",
+    ...STATIC_PAGE_SEO.industries,
     canonical: `${BASE_URL}/industries`,
-    keywords: "industrial equipment food processing, conveyor manufacturer pharma, material handling chemical industry, packaging equipment manufacturer Faridabad, dairy equipment India",
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",
